@@ -1,0 +1,18 @@
+﻿{
+  "name": "cinescope",
+  "version": "1.0.0",
+  "description": "CineScope - cinema/series discovery app (frontend + Nodemailer contact backend)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "author": "Abdy Mohameden",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16"
+  }
+}

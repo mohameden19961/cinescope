@@ -1,0 +1,387 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CineScope — Découvrez des films et séries, explorez les tendances et sauvegardez vos favoris.">
+  <title>CinéScope — Découvrez votre prochain coup de cœur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Ambient background glow -->
+  <div class="ambient ambient--a" aria-hidden="true"></div>
+  <div class="ambient ambient--b" aria-hidden="true"></div>
+
+  <!-- Header / Nav -->
+  <header class="site-header" id="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="CinéScope accueil">
+        <span class="brand__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+            <line x1="7" y1="2" x2="7" y2="22"></line>
+            <line x1="17" y1="2" x2="17" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="2" y1="7" x2="7" y2="7"></line>
+            <line x1="2" y1="17" x2="7" y2="17"></line>
+            <line x1="17" y1="17" x2="22" y2="17"></line>
+            <line x1="17" y1="7" x2="22" y2="7"></line>
+          </svg>
+        </span>
+        <span class="brand__name">Ciné<span class="brand__accent">Scope</span></span>
+      </a>
+
+      <nav class="nav__links" aria-label="Navigation principale">
+        <a class="nav__link is-active" href="#decouvrir" data-nav="discover">Découvrir</a>
+        <a class="nav__link" href="#tendances" data-nav="trending">Tendances</a>
+        <a class="nav__link" href="#favoris" data-nav="favorites">
+          Mes favoris
+          <span class="nav__badge" id="fav-count" aria-label="nombre de favoris">0</span>
+        </a>
+        <a class="nav__link" href="#contact" data-nav="contact">Contact</a>
+      </nav>
+
+      <div class="nav__actions">
+        <button class="icon-btn" id="theme-toggle" aria-label="Passer en mode clair" aria-pressed="true" title="Changer de thème">
+          <svg id="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" id="decouvrir">
+      <div class="hero__backdrop" id="hero-backdrop" aria-hidden="true">
+        <div class="hero__backdrop-image" id="hero-backdrop-image"></div>
+        <div class="hero__backdrop-overlay"></div>
+        <div class="hero__backdrop-fade"></div>
+      </div>
+
+      <div class="container hero__inner">
+        <div class="hero__content">
+          <p class="eyebrow hero__eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            L'univers du cinéma, en temps réel
+          </p>
+          <h1 class="hero__title">
+            Trouvez votre <br><span class="text-gradient">prochain coup de cœur.</span>
+          </h1>
+          <p class="hero__lead">
+            Explorez des milliers de films et séries, découvrez les tendances du moment
+            et gardez vos pépites bien au chaud.
+          </p>
+
+          <!-- Search -->
+          <form class="search" id="search-form" role="search" aria-label="Rechercher un film ou une série">
+            <label class="sr-only" for="search-input">Rechercher un titre</label>
+            <span class="search__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input class="search__input" id="search-input" type="search" name="q"
+                   placeholder="Rechercher un film, une série..." autocomplete="off" spellcheck="false">
+            <button class="btn btn--primary search__btn" type="submit">
+              <span class="btn__label">Rechercher</span>
+              <svg class="btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <div class="hero__meta">
+            <div class="hero__stat">
+              <span class="hero__stat-value" id="stat-results">—</span>
+              <span class="hero__stat-label">titres à explorer</span>
+            </div>
+            <div class="hero__stat-divider" aria-hidden="true"></div>
+            <div class="hero__stat">
+              <span class="hero__stat-value">TVmaze</span>
+              <span class="hero__stat-label">données en direct</span>
+            </div>
+            <div class="hero__stat-divider" aria-hidden="true"></div>
+            <button class="hero__random" id="random-btn" type="button" title="Découvrir un titre au hasard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+              <span>Surprise</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Featured card -->
+        <div class="hero__featured" id="hero-featured" aria-live="polite">
+          <p class="hero__featured-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            À la une
+          </p>
+          <article class="featured-card" id="featured-card">
+            <div class="featured-card__poster skeleton" id="featured-poster"></div>
+            <div class="featured-card__body">
+              <p class="featured-card__genre" id="featured-genre">Chargement…</p>
+              <h2 class="featured-card__title" id="featured-title">—</h2>
+              <div class="featured-card__rating" id="featured-rating"></div>
+              <p class="featured-card__summary" id="featured-summary">Récupération des données en cours…</p>
+              <button class="btn btn--ghost" id="featured-more" type="button" disabled>
+                Voir la fiche
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <a class="hero__scroll" href="#tendances" aria-label="Défiler vers les tendances">
+        <span>Explorer</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+      </a>
+    </section>
+
+    <!-- BROWSE / TRENDS -->
+    <section class="section section--browse" id="tendances" aria-labelledby="browse-heading">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Catalogue</p>
+            <h2 class="section__title" id="browse-heading">Tendances <span class="text-muted">&amp; découvertes</span></h2>
+            <p class="section__subtitle" id="browse-subtitle">Les séries les mieux notées, sélectionnées pour vous.</p>
+          </div>
+          <div class="section__head-aside">
+            <span class="result-pill" id="result-pill" aria-live="polite">
+              <span class="result-pill__dot" aria-hidden="true"></span>
+              <span id="result-count">0</span> titres
+            </span>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="toolbar" aria-label="Filtres">
+          <div class="filters" id="genre-filters" role="group" aria-label="Filtrer par genre">
+            <button class="filter-chip is-active" data-genre="all" type="button">Tous</button>
+            <button class="filter-chip" data-genre="Drama" type="button">Drame</button>
+            <button class="filter-chip" data-genre="Comedy" type="button">Comédie</button>
+            <button class="filter-chip" data-genre="Action" type="button">Action</button>
+            <button class="filter-chip" data-genre="Science-Fiction" type="button">Sci-Fi</button>
+            <button class="filter-chip" data-genre="Thriller" type="button">Thriller</button>
+            <button class="filter-chip" data-genre="Romance" type="button">Romance</button>
+            <button class="filter-chip" data-genre="Anime" type="button">Anime</button>
+          </div>
+          <div class="toolbar__right">
+            <label class="sort-label" for="sort-select">Trier par</label>
+            <div class="select-wrap">
+              <select class="sort-select" id="sort-select">
+                <option value="rating">Mieux notés</option>
+                <option value="date">Plus récents</option>
+                <option value="name">Nom (A–Z)</option>
+              </select>
+              <svg class="select-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status / errors -->
+        <div class="status-bar" id="status-bar" role="status" aria-live="polite"></div>
+
+        <!-- Grid -->
+        <div class="grid" id="shows-grid" aria-label="Liste des séries">
+          <!-- skeletons injected by JS -->
+        </div>
+
+        <div class="load-more-wrap">
+          <button class="btn btn--outline" id="load-more" type="button">
+            <span>Charger plus</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section class="section section--favorites" id="favoris" aria-labelledby="fav-heading">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Votre collection</p>
+            <h2 class="section__title" id="fav-heading">Mes <span class="text-muted">favoris</span></h2>
+            <p class="section__subtitle">Les titres que vous avez sauvegardés, stockés localement dans votre navigateur.</p>
+          </div>
+          <div class="section__head-aside">
+            <div class="fav-tabs" role="tablist" aria-label="Type de liste">
+              <button class="fav-tab is-active" role="tab" aria-selected="true" data-favtab="favorite" id="tab-favorite">Favoris</button>
+              <button class="fav-tab" role="tab" aria-selected="false" data-favtab="watchlist" id="tab-watchlist">À voir</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid--favorites" id="favorites-grid" aria-label="Vos favoris">
+          <!-- filled by JS -->
+        </div>
+        <div class="empty-state" id="favorites-empty">
+          <div class="empty-state__icon" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <h3 class="empty-state__title">Aucun favori pour l'instant</h3>
+          <p class="empty-state__text">Cliquez sur le cœur d'un titre pour l'ajouter ici. Vos favoris sont sauvegardés dans votre navigateur.</p>
+          <a class="btn btn--primary" href="#tendances">Explorer le catalogue</a>
+        </div>
+      </div>
+    </section>
+    <!-- CONTACT -->
+    <section class="section section--contact" id="contact" aria-labelledby="contact-heading">
+      <div class="container contact-layout">
+        <div class="contact-intro">
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Contact</p>
+          <h2 class="section__title" id="contact-heading">Une idée ? <span class="text-muted">Écrivez-moi.</span></h2>
+          <p class="section__subtitle">Une suggestion, un coup de cœur à partager ou un bug à signaler ? Laissez-moi un message.</p>
+          <div class="creator-card">
+            <div class="creator-card__avatar" aria-hidden="true">AM</div>
+            <div>
+              <p class="creator-card__name">Abdy Mohameden</p>
+              <p class="creator-card__role">Créateur du site CinéScope</p>
+            </div>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contact-form" novalidate>
+          <div class="field">
+            <label class="field__label" for="contact-name">Nom <span class="field__req">*</span></label>
+            <input class="field__input" id="contact-name" name="name" type="text" placeholder="Votre nom" required maxlength="120" autocomplete="name">
+          </div>
+          <div class="field">
+            <label class="field__label" for="contact-email">Email <span class="field__opt">(optionnel)</span></label>
+            <input class="field__input" id="contact-email" name="email" type="email" placeholder="vous@exemple.com" maxlength="190" autocomplete="email">
+          </div>
+          <div class="field">
+            <label class="field__label" for="contact-message">Message <span class="field__req">*</span></label>
+            <textarea class="field__input field__input--area" id="contact-message" name="message" rows="5" placeholder="Votre message..." required maxlength="2000"></textarea>
+          </div>
+          <div class="contact-form__actions">
+            <button class="btn btn--primary" type="submit" id="contact-submit">
+              <span>Envoyer le message</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+            <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <span class="brand__name">Ciné<span class="brand__accent">Scope</span></span>
+        <p class="footer__tagline">Votre boussole cinéma & séries.</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <p class="footer__heading">Projet</p>
+          <p class="footer__text">CinéScope vous aide à découvrir des films et séries, à explorer les tendances et à garder vos favoris à portée de main.</p>
+        </div>
+        <div class="footer__col">
+          <p class="footer__heading">Données</p>
+          <p class="footer__text">Les informations des films et séries sont fournies par <a class="footer__link" href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVmaze</a>.</p>
+        </div>
+        <div class="footer__col">
+          <p class="footer__heading">Fonctionnalités</p>
+          <ul class="footer__list">
+            <li>Recherche en temps réel</li>
+            <li>Filtres & tri</li>
+            <li>Favoris & liste "À voir"</li>
+            <li>Mode clair / sombre</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <div class="footer__bottom-left">
+        <p>© 2026 CinéScope. Créé par <strong class="footer__creator">Abdy Mohameden</strong>.</p>
+        <p class="footer__credit">Fait avec <span class="footer__heart" aria-label="passion">♥</span> et beaucoup de pop-corn.</p>
+      </div>
+      <a class="github-star-btn" id="github-star-btn" href="https://github.com/mohameden19961/cinescope" target="_blank" rel="noopener noreferrer" aria-label="Voir le projet sur GitHub">
+        <svg class="github-star-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+        </svg>
+        <span class="github-star-btn__label">Star</span>
+        <span class="github-star-btn__divider" aria-hidden="true"></span>
+        <svg class="github-star-btn__star" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="github-star-btn__count" id="github-star-count">—</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal" id="detail-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title">
+    <div class="modal__backdrop" id="modal-backdrop"></div>
+    <div class="modal__panel" role="document">
+      <button class="icon-btn modal__close" id="modal-close" aria-label="Fermer la fiche">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="modal__layout">
+        <div class="modal__poster-wrap">
+          <img class="modal__poster" id="modal-poster" src="" alt="" />
+          <div class="modal__poster-fallback" id="modal-poster-fallback" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          </div>
+        </div>
+        <div class="modal__body">
+          <p class="eyebrow" id="modal-genres"></p>
+          <h2 class="modal__title" id="modal-title">—</h2>
+          <div class="modal__meta" id="modal-meta"></div>
+          <div class="modal__rating" id="modal-rating"></div>
+          <p class="modal__summary" id="modal-summary"></p>
+          <div class="modal__actions">
+            <button class="btn btn--primary" id="modal-fav-btn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="btn__icon-heart"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span id="modal-fav-label">Ajouter aux favoris</span>
+            </button>
+            <button class="btn btn--outline" id="modal-watch-btn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span id="modal-watch-label">À voir plus tard</span>
+            </button>
+            <a class="btn btn--ghost" id="modal-official" href="#" target="_blank" rel="noopener noreferrer">
+              Site officiel
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <p class="modal__db-note" id="modal-db-note" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript-banner">Cette application nécessite JavaScript pour fonctionner.</div>
+  </noscript>
+
+  <script src="js/app.js?v=5"></script>
+</body>
+</html>
+
+
+
+
+
