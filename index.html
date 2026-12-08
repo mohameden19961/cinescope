@@ -243,13 +243,14 @@
         </div>
       </div>
     </section>
-    <!-- CONTACT -->
+    <!-- CONTACT / FEEDBACK -->
     <section class="section section--contact" id="contact" aria-labelledby="contact-heading">
       <div class="container contact-layout">
         <div class="contact-intro">
-          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Contact</p>
-          <h2 class="section__title" id="contact-heading">Une idée ? <span class="text-muted">Écrivez-moi.</span></h2>
-          <p class="section__subtitle">Une suggestion, un coup de cœur à partager ou un bug à signaler ? Laissez-moi un message.</p>
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Feedback & support</p>
+          <h2 class="section__title" id="contact-heading">Parlons de <span class="text-muted">CinéScope.</span></h2>
+          <p class="section__subtitle">Une idée, un problème ou une suggestion ? Ton retour contribue à améliorer la plateforme.</p>
+
           <div class="creator-card">
             <div class="creator-card__avatar" aria-hidden="true">AM</div>
             <div>
@@ -257,24 +258,148 @@
               <p class="creator-card__role">Créateur du site CinéScope</p>
             </div>
           </div>
+
+          <div class="contact-notes">
+            <div class="contact-note">
+              <span class="contact-note__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <p>Chaque message est lu pour améliorer l’expérience CinéScope.</p>
+            </div>
+            <div class="contact-note">
+              <span class="contact-note__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <p>Tu peux signaler un bug, proposer une fonctionnalité ou partager un avis.</p>
+            </div>
+          </div>
         </div>
 
         <form class="contact-form" id="contact-form" novalidate>
           <div class="field">
-            <label class="field__label" for="contact-name">Nom <span class="field__req">*</span></label>
-            <input class="field__input" id="contact-name" name="name" type="text" placeholder="Votre nom" required maxlength="120" autocomplete="name">
+            <span class="field__label" id="feedback-type-label">1. Quel est le sujet de ton message ? <span class="field__req">*</span></span>
+            <div class="type-grid" role="radiogroup" aria-labelledby="feedback-type-label">
+              <label class="type-option">
+                <input class="type-option__input" type="radio" name="type" value="bug" checked>
+                <span class="type-option__card">
+                  <span class="type-option__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M21 13h-4"/><path d="M17.47 9c1.93-.2 3.53-1.9 3.53-4"/></svg></span>
+                  <span class="type-option__text">
+                    <span class="type-option__title">Signaler un bug</span>
+                    <span class="type-option__desc">Quelque chose ne marche pas</span>
+                  </span>
+                </span>
+              </label>
+              <label class="type-option">
+                <input class="type-option__input" type="radio" name="type" value="suggestion">
+                <span class="type-option__card">
+                  <span class="type-option__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m6.34 6.34 2.83 2.83"/><path d="M2 12h4"/><path d="m6.34 17.66 2.83-2.83"/><path d="M12 22v-4"/><path d="m17.66 17.66-2.83-2.83"/><path d="M22 12h-4"/><path d="m17.66 6.34-2.83 2.83"/></svg></span>
+                  <span class="type-option__text">
+                    <span class="type-option__title">Suggestion</span>
+                    <span class="type-option__desc">Proposer une amélioration</span>
+                  </span>
+                </span>
+              </label>
+              <label class="type-option">
+                <input class="type-option__input" type="radio" name="type" value="content_error">
+                <span class="type-option__card">
+                  <span class="type-option__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+                  <span class="type-option__text">
+                    <span class="type-option__title">Erreur de contenu</span>
+                    <span class="type-option__desc">Un film/série mal affiché</span>
+                  </span>
+                </span>
+              </label>
+              <label class="type-option">
+                <input class="type-option__input" type="radio" name="type" value="question">
+                <span class="type-option__card">
+                  <span class="type-option__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                  <span class="type-option__text">
+                    <span class="type-option__title">Question</span>
+                    <span class="type-option__desc">Demander une information</span>
+                  </span>
+                </span>
+              </label>
+              <label class="type-option">
+                <input class="type-option__input" type="radio" name="type" value="review">
+                <span class="type-option__card">
+                  <span class="type-option__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+                  <span class="type-option__text">
+                    <span class="type-option__title">Avis sur le site</span>
+                    <span class="type-option__desc">Partager ton ressenti</span>
+                  </span>
+                </span>
+              </label>
+              <label class="type-option">
+                <input class="type-option__input" type="radio" name="type" value="other">
+                <span class="type-option__card">
+                  <span class="type-option__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                  <span class="type-option__text">
+                    <span class="type-option__title">Autre demande</span>
+                    <span class="type-option__desc">Un autre sujet</span>
+                  </span>
+                </span>
+              </label>
+            </div>
           </div>
+
+          <div class="form-divider">
+            <span class="form-divider__text">2. Informations sur le message</span>
+          </div>
+
           <div class="field">
-            <label class="field__label" for="contact-email">Email <span class="field__opt">(optionnel)</span></label>
-            <input class="field__input" id="contact-email" name="email" type="email" placeholder="vous@exemple.com" maxlength="190" autocomplete="email">
+            <label class="field__label" for="contact-subject">Objet <span class="field__req">*</span></label>
+            <input class="field__input" id="contact-subject" name="subject" type="text" placeholder="Ex. Ajouter une recherche avancée" required maxlength="140">
           </div>
+
           <div class="field">
-            <label class="field__label" for="contact-message">Message <span class="field__req">*</span></label>
-            <textarea class="field__input field__input--area" id="contact-message" name="message" rows="5" placeholder="Votre message..." required maxlength="2000"></textarea>
+            <label class="field__label" for="contact-page">Page ou fonctionnalité concernée</label>
+            <div class="select-wrap select-wrap--full">
+              <select class="sort-select sort-select--full" id="contact-page" name="page">
+                <option value="">Sélectionner une section</option>
+                <option value="Accueil / Hero">Accueil / Hero</option>
+                <option value="Recherche">Recherche</option>
+                <option value="Catalogue / Tendances">Catalogue / Tendances</option>
+                <option value="Filtres & tri">Filtres & tri</option>
+                <option value="Fiche détail">Fiche détail</option>
+                <option value="Favoris">Favoris</option>
+                <option value="Liste À voir">Liste À voir</option>
+                <option value="Mode clair / sombre">Mode clair / sombre</option>
+                <option value="Autre">Autre</option>
+              </select>
+              <svg class="select-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
           </div>
+
+          <div class="field">
+            <label class="field__label" for="contact-message">Description détaillée <span class="field__req">*</span></label>
+            <textarea class="field__input field__input--area" id="contact-message" name="message" rows="5" placeholder="Décris ton message ici..." required maxlength="2000"></textarea>
+            <p class="field__hint" id="message-hint">Décris ce que tu as constaté ou ce que tu proposes.</p>
+          </div>
+
+          <div class="field field--conditional" id="field-extra">
+            <label class="field__label" for="contact-extra" id="contact-extra-label">Détail complémentaire</label>
+            <input class="field__input" id="contact-extra" name="extra" type="text" placeholder="" maxlength="200">
+          </div>
+
+          <div class="form-divider">
+            <span class="form-divider__text">3. Tes coordonnées</span>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="contact-name">Nom <span class="field__req">*</span></label>
+              <input class="field__input" id="contact-name" name="name" type="text" placeholder="Ton nom" required maxlength="120" autocomplete="name">
+            </div>
+            <div class="field">
+              <label class="field__label" for="contact-email">Email <span class="field__opt">(pour recevoir une réponse)</span></label>
+              <input class="field__input" id="contact-email" name="email" type="email" placeholder="toi@exemple.com" maxlength="190" autocomplete="email">
+            </div>
+          </div>
+          <p class="field__privacy">Ton adresse email sera utilisée uniquement pour te répondre concernant ton message.</p>
+
           <div class="contact-form__actions">
             <button class="btn btn--primary" type="submit" id="contact-submit">
-              <span>Envoyer le message</span>
+              <span>Envoyer mon message</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
             </button>
             <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
@@ -377,9 +502,10 @@
     <div class="noscript-banner">Cette application nécessite JavaScript pour fonctionner.</div>
   </noscript>
 
-  <script src="js/app.js?v=5"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>
+
 
 
 

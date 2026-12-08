@@ -18,7 +18,44 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+const fs = require('fs');
+
+const DATA_DIR = path.join(__dirname, 'data');
+const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
+
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+const TYPE_LABELS = {
+  bug: 'Signaler un bug',
+  suggestion: 'Suggestion',
+  content_error: 'Erreur de contenu',
+  question: 'Question',
+  review: 'Avis sur le site',
+  other: 'Autre demande',
+};
+
+function ensureMessagesStore() {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(MESSAGES_FILE)) fs.writeFileSync(MESSAGES_FILE, '[]', 'utf8');
+}
+
+function readMessages() {
+  ensureMessagesStore();
+  try {
+    const raw = fs.readFileSync(MESSAGES_FILE, 'utf8');
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveMessage(entry) {
+  const messages = readMessages();
+  messages.unshift(entry);
+  const trimmed = messages.slice(0, 500);
+  fs.writeFileSync(MESSAGES_FILE, JSON.stringify(trimmed, null, 2), 'utf8');
+  return entry;
+}
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -29,77 +66,74 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function buildContactEmail({ name, email, message }) {
+function buildContactEmail(payload) {
+  const name = payload.name || 'Anonyme';
+  const email = payload.email || '';
+  const message = payload.message || '';
+  const typeLabel = payload.typeLabel || 'Message';
+  const subjectLine = payload.subject || '(Sans objet)';
+  const page = payload.page || 'Non précisée';
+  const extra = payload.extra || '';
+
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email || 'Non fourni');
   const safeMessage = escapeHtml(message).replace(/\n/g, '<br>');
+  const safeType = escapeHtml(typeLabel);
+  const safeSubject = escapeHtml(subjectLine);
+  const safePage = escapeHtml(page);
+  const safeExtra = escapeHtml(extra).replace(/\n/g, '<br>');
   const hasEmail = !!(email && validEmail(email));
-  const replySubject = encodeURIComponent('Re: Votre message sur CinéScope');
-  const replyBody = encodeURIComponent('Bonjour ' + name + ',\n\nMerci pour votre message sur CinéScope.\n\n---\nVotre message :\n' + message);
+  const replySubject = encodeURIComponent('Re: ' + subjectLine + ' — CinéScope');
+  const replyBody = encodeURIComponent('Bonjour ' + name + ',\n\nMerci pour ton message sur CinéScope.\n\n---\nTon message :\n' + message);
   const replyHref = hasEmail ? ('mailto:' + email + '?subject=' + replySubject + '&body=' + replyBody) : '';
   const safeReplyHref = escapeHtml(replyHref);
 
-  const subject = 'Nouveau message CinéScope — ' + name;
+  const subject = '[CinéScope] ' + typeLabel + ' — ' + subjectLine;
   const text = [
-    'Nouveau message depuis le site CinéScope',
+    'Nouveau message CinéScope',
     '',
-    'Nom: ' + name,
-    'Email: ' + (email || 'Non fourni'),
+    'Type : ' + typeLabel,
+    'Objet : ' + subjectLine,
+    'Page concernée : ' + page,
+    extra ? 'Détail complémentaire : ' + extra : '',
     '',
-    'Message:',
+    'Nom : ' + name,
+    'Email : ' + (email || 'Non fourni'),
+    '',
+    'Message :',
     message,
     '',
     hasEmail ? ('Répondre : ' + replyHref) : 'Aucun email fourni pour répondre.',
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 
   const replyButton = hasEmail
-    ? '\n                    <tr>\n                      <td style="padding:8px 0 0 0;">\n                        <a href="' + safeReplyHref + '" style="display:inline-block;background:#E11D48;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 22px;border-radius:10px;">\n                          Répondre à ' + safeName + '\n                        </a>\n                      </td>\n                    </tr>\n                    <tr>\n                      <td style="padding:14px 0 0 0;font-size:12px;line-height:1.7;color:#94a3b8;">\n                        Si le bouton ne fonctionne pas, répondez directement à : <a href="mailto:' + safeEmail + '" style="color:#fda4af;text-decoration:underline;">' + safeEmail + '</a>\n                      </td>\n                    </tr>'
-    : '\n                    <tr>\n                      <td style="padding:10px 0 0 0;font-size:13px;line-height:1.7;color:#94a3b8;">\n                        Aucun email n\'a été fourni par l\'expéditeur, vous ne pouvez pas répondre directement.\n                      </td>\n                    </tr>';
+    ? '\n                    <tr>\n                      <td style="padding:18px 0 0 0;">\n                        <a href="' + safeReplyHref + '" style="display:inline-block;background:#E11D48;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 22px;border-radius:10px;">Répondre à ' + safeName + '</a>\n                      </td>\n                    </tr>\n                    <tr>\n                      <td style="padding:14px 0 0 0;font-size:12px;line-height:1.7;color:#94a3b8;">Si le bouton ne fonctionne pas, répondez directement à : <a href="mailto:' + safeEmail + '" style="color:#fda4af;text-decoration:underline;">' + safeEmail + '</a></td>\n                    </tr>'
+    : '\n                    <tr>\n                      <td style="padding:14px 0 0 0;font-size:13px;line-height:1.7;color:#94a3b8;">Aucun email n\'a été fourni par l\'expéditeur.</td>\n                    </tr>';
 
-  const html = '<!doctype html>\n'
-    + '<html lang="fr">\n'
-    + '  <body style="margin:0;padding:0;background:#0b0b10;font-family:Arial,Helvetica,sans-serif;color:#f8fafc;">\n'
-    + '    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b10;padding:24px 12px;">\n'
-    + '      <tr>\n'
-    + '        <td align="center">\n'
-    + '          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#14141a;border:1px solid #2a2a35;border-radius:14px;overflow:hidden;">\n'
-    + '            <tr>\n'
-    + '              <td style="padding:28px 28px 18px 28px;background:linear-gradient(135deg,#1a1020,#14141a);border-bottom:1px solid #2a2a35;">\n'
-    + '                <p style="margin:0 0 8px 0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#fb7185;font-weight:700;">CinéScope</p>\n'
-    + '                <h1 style="margin:0;font-size:24px;line-height:1.3;color:#ffffff;">Nouveau message de contact</h1>\n'
-    + '                <p style="margin:10px 0 0 0;font-size:14px;line-height:1.7;color:#cbd5e1;">Vous avez reçu un message depuis le formulaire du site.</p>\n'
-    + '              </td>\n'
-    + '            </tr>\n'
-    + '            <tr>\n'
-    + '              <td style="padding:24px 28px;">\n'
-    + '                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.7;">\n'
-    + '                  <tr>\n'
-    + '                    <td style="padding:10px 0;color:#94a3b8;width:120px;vertical-align:top;">Nom</td>\n'
-    + '                    <td style="padding:10px 0;color:#f8fafc;font-weight:600;">' + safeName + '</td>\n'
-    + '                  </tr>\n'
-    + '                  <tr>\n'
-    + '                    <td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Email</td>\n'
-    + '                    <td style="padding:10px 0;color:#f8fafc;border-top:1px solid #23232d;">' + safeEmail + '</td>\n'
-    + '                  </tr>\n'
-    + '                  <tr>\n'
-    + '                    <td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Message</td>\n'
-    + '                    <td style="padding:10px 0;color:#e2e8f0;border-top:1px solid #23232d;">' + safeMessage + '</td>\n'
-    + '                  </tr>\n'
-    + replyButton + '\n'
-    + '                </table>\n'
-    + '              </td>\n'
-    + '            </tr>\n'
-    + '            <tr>\n'
-    + '              <td style="padding:18px 28px 26px 28px;border-top:1px solid #2a2a35;">\n'
-    + '                <p style="margin:0;font-size:12px;line-height:1.7;color:#94a3b8;">Envoyé depuis CinéScope (créé par Abdy Mohameden).</p>\n'
-    + '              </td>\n'
-    + '            </tr>\n'
-    + '          </table>\n'
-    + '        </td>\n'
-    + '      </tr>\n'
-    + '    </table>\n'
-    + '  </body>\n'
-    + '</html>';
+  const extraRow = extra
+    ? '<tr><td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Détail complémentaire</td><td style="padding:10px 0;color:#e2e8f0;border-top:1px solid #23232d;">' + safeExtra + '</td></tr>'
+    : '';
+
+  const html = '<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#0b0b10;font-family:Arial,Helvetica,sans-serif;color:#f8fafc;">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b10;padding:24px 12px;"><tr><td align="center">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;background:#14141a;border:1px solid #2a2a35;border-radius:14px;overflow:hidden;">'
+    + '<tr><td style="padding:28px 28px 18px 28px;background:linear-gradient(135deg,#1a1020,#14141a);border-bottom:1px solid #2a2a35;">'
+    + '<p style="margin:0 0 8px 0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#fb7185;font-weight:700;">CinéScope — Feedback</p>'
+    + '<h1 style="margin:0;font-size:24px;line-height:1.3;color:#ffffff;">' + safeType + '</h1>'
+    + '<p style="margin:10px 0 0 0;font-size:14px;line-height:1.7;color:#cbd5e1;">' + safeSubject + '</p>'
+    + '</td></tr>'
+    + '<tr><td style="padding:24px 28px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.7;">'
+    + '<tr><td style="padding:10px 0;color:#94a3b8;width:170px;vertical-align:top;">Type</td><td style="padding:10px 0;color:#f8fafc;font-weight:600;">' + safeType + '</td></tr>'
+    + '<tr><td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Objet</td><td style="padding:10px 0;color:#f8fafc;border-top:1px solid #23232d;">' + safeSubject + '</td></tr>'
+    + '<tr><td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Page concernée</td><td style="padding:10px 0;color:#f8fafc;border-top:1px solid #23232d;">' + safePage + '</td></tr>'
+    + extraRow
+    + '<tr><td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Nom</td><td style="padding:10px 0;color:#f8fafc;border-top:1px solid #23232d;">' + safeName + '</td></tr>'
+    + '<tr><td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Email</td><td style="padding:10px 0;color:#f8fafc;border-top:1px solid #23232d;">' + (hasEmail ? ('<a href="mailto:' + safeEmail + '" style="color:#fda4af;">' + safeEmail + '</a>') : 'Non fourni') + '</td></tr>'
+    + '<tr><td style="padding:10px 0;color:#94a3b8;vertical-align:top;border-top:1px solid #23232d;">Description</td><td style="padding:10px 0;color:#e2e8f0;border-top:1px solid #23232d;">' + safeMessage + '</td></tr>'
+    + replyButton
+    + '</table></td></tr>'
+    + '<tr><td style="padding:18px 28px 26px 28px;border-top:1px solid #2a2a35;"><p style="margin:0;font-size:12px;line-height:1.7;color:#94a3b8;">Envoyé depuis CinéScope (créé par Abdy Mohameden).</p></td></tr>'
+    + '</table></td></tr></table></body></html>';
 
   return { subject, text, html };
 }
@@ -149,6 +183,17 @@ app.post('/api/contact', async (req, res) => {
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+// Simple admin endpoint (protected by ADMIN_TOKEN in .env)
+app.get('/api/messages', (req, res) => {
+  const token = String(req.query.token || req.headers['x-admin-token'] || '');
+  const adminToken = String(process.env.ADMIN_TOKEN || '').trim();
+  if (!adminToken || token !== adminToken) {
+    return res.status(401).json({ ok: false, message: 'Non autorisé.' });
+  }
+  const messages = readMessages();
+  return res.json({ ok: true, count: messages.length, messages });
+});
 
 app.use((error, _req, res, _next) => {
   if (error instanceof SyntaxError && 'body' in error) {

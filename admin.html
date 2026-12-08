@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0B10">
+  <title>Admin — CinéScope</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .admin-wrap{padding:120px 0 72px;min-height:100vh}
+    .admin-card{max-width:1100px;margin:0 auto}
+    .admin-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px;flex-wrap:wrap}
+    .admin-controls{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+    .admin-controls .field{min-width:260px}
+    .admin-list{display:grid;gap:16px}
+    .msg-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+    .msg-card__head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+    .msg-card__type{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:rgba(225,29,72,.12);border:1px solid rgba(225,29,72,.28);color:#fda4af;font-size:12px;font-weight:700}
+    .msg-card__meta{color:var(--text-muted);font-size:12px}
+    .msg-card__subject{font-size:18px;font-weight:700;color:var(--text);margin:4px 0 10px}
+    .msg-card__grid{display:grid;grid-template-columns:160px 1fr;gap:8px 14px;font-size:14px}
+    .msg-card__label{color:var(--text-muted)}
+    .msg-card__value{color:var(--text);white-space:pre-wrap;word-break:break-word}
+    .msg-card__actions{margin-top:14px}
+    .admin-empty{padding:28px;border:1px dashed var(--border);border-radius:16px;color:var(--text-muted);text-align:center}
+    @media (max-width:700px){.msg-card__grid{grid-template-columns:1fr;gap:2px}.msg-card__label{margin-top:8px}}
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="index.html#top" aria-label="CinéScope - Accueil">
+        <span class="brand__icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 8l3 2-3 2z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="brand__name">Ciné<span class="brand__accent">Scope</span></span>
+      </a>
+      <div class="header__actions">
+        <a class="btn btn--ghost" href="index.html#contact">Retour au site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <div class="container admin-card">
+      <div class="admin-top">
+        <div>
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Administration</p>
+          <h1 class="section__title">Messages reçus</h1>
+          <p class="section__subtitle">Consulte les retours envoyés depuis le formulaire CinéScope.</p>
+        </div>
+        <div class="admin-controls">
+          <div class="field">
+            <label class="field__label" for="admin-token">Token admin</label>
+            <input class="field__input" id="admin-token" type="password" placeholder="ADMIN_TOKEN">
+          </div>
+          <button class="btn btn--primary" id="admin-load" type="button">Charger</button>
+        </div>
+      </div>
+      <p class="form-status" id="admin-status" role="status" aria-live="polite"></p>
+      <div class="admin-list" id="admin-list"></div>
+    </div>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById('admin-status');
+    const listEl = document.getElementById('admin-list');
+    const tokenEl = document.getElementById('admin-token');
+    const loadBtn = document.getElementById('admin-load');
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function fmtDate(iso) {
+      try { return new Date(iso).toLocaleString('fr-FR'); } catch { return iso || ''; }
+    }
+
+    async function loadMessages() {
+      const token = tokenEl.value.trim();
+      if (!token) {
+        statusEl.textContent = 'Entre le token admin (ADMIN_TOKEN du fichier .env).';
+        statusEl.className = 'form-status is-error';
+        return;
+      }
+      localStorage.setItem('cinescope_admin_token', token);
+      statusEl.textContent = 'Chargement...';
+      statusEl.className = 'form-status';
+      listEl.innerHTML = '';
+      try {
+        const res = await fetch('/api/messages?token=' + encodeURIComponent(token));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.message || 'Erreur');
+        const items = Array.isArray(data.messages) ? data.messages : [];
+        statusEl.textContent = items.length + ' message(s) reçu(s).';
+        statusEl.className = 'form-status is-ok';
+        if (!items.length) {
+          listEl.innerHTML = '<div class="admin-empty">Aucun message pour le moment.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(m => {
+          const mail = m.email ? String(m.email) : '';
+          const reply = mail ? `<a class="btn btn--secondary" href="mailto:${esc(mail)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Votre message CinéScope'))}">Répondre</a>` : '';
+          return `
+            <article class="msg-card">
+              <div class="msg-card__head">
+                <div>
+                  <span class="msg-card__type">${esc(m.typeLabel || m.type || 'Message')}</span>
+                  <h2 class="msg-card__subject">${esc(m.subject || '(Sans objet)')}</h2>
+                </div>
+                <div class="msg-card__meta">${esc(fmtDate(m.created_at))} · ${esc(m.status || 'new')}</div>
+              </div>
+              <div class="msg-card__grid">
+                <div class="msg-card__label">Nom</div><div class="msg-card__value">${esc(m.name || '')}</div>
+                <div class="msg-card__label">Email</div><div class="msg-card__value">${mail ? `<a class="footer__link" href="mailto:${esc(mail)}">${esc(mail)}</a>` : 'Non fourni'}</div>
+                <div class="msg-card__label">Page</div><div class="msg-card__value">${esc(m.page || 'Non précisée')}</div>
+                <div class="msg-card__label">Détail complémentaire</div><div class="msg-card__value">${esc(m.extra || '—')}</div>
+                <div class="msg-card__label">Description</div><div class="msg-card__value">${esc(m.description || '')}</div>
+              </div>
+              ${reply ? `<div class="msg-card__actions">${reply}</div>` : ''}
+            </article>`;
+        }).join('');
+      } catch (err) {
+        statusEl.textContent = err.message || 'Impossible de charger les messages.';
+        statusEl.className = 'form-status is-error';
+      }
+    }
+
+    tokenEl.value = localStorage.getItem('cinescope_admin_token') || '';
+    loadBtn.addEventListener('click', loadMessages);
+    tokenEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadMessages(); });
+    if (tokenEl.value) loadMessages();
+  </script>
+</body>
+</html>
