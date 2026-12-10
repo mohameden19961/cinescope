@@ -1589,7 +1589,8 @@ input:focus-visible, select:focus-visible {
   .featured-card { grid-template-columns: 120px minmax(0, 1fr); }
   .featured-card__summary { -webkit-line-clamp: 3; }
   .section__head { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .modal { padding: 14px; }
+  .modal { padding: 10px; align-items: flex-start; }
+  .modal__panel { max-height: calc(100svh - 20px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal__body { padding: 24px 20px 24px; }
   .modal__actions { flex-direction: column; align-items: stretch; }
   .modal__actions .btn { width: 100%; justify-content: center; }
@@ -2511,7 +2512,7 @@ body, .site-header, .movie-card, .featured-card, .panel, .stat-card, .contact-fo
 }
 
 /* Modal cinematic backdrop */
-.modal__panel { overflow: hidden; }
+.modal__panel { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .modal__cinema-bg {
   position: absolute;
   inset: 0;
