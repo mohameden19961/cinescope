@@ -139,18 +139,48 @@ function buildContactEmail(payload) {
 }
 
 app.post('/api/contact', async (req, res) => {
+  const type = String(req.body?.type || 'other').trim();
+  const typeLabel = TYPE_LABELS[type] || TYPE_LABELS.other;
+  const subjectLine = String(req.body?.subject || '').trim();
+  const page = String(req.body?.page || '').trim();
+  const extra = String(req.body?.extra || '').trim();
   const name = String(req.body?.name || '').trim();
   const email = String(req.body?.email || '').trim();
   const message = String(req.body?.message || '').trim();
 
-  if (!name || !message) {
-    return res.status(400).json({ ok: false, message: 'Le nom et le message sont requis.' });
+  if (!name || !subjectLine || !message) {
+    return res.status(400).json({ ok: false, message: "Le nom, l'objet et la description sont requis." });
   }
   if (email && !validEmail(email)) {
     return res.status(400).json({ ok: false, message: 'Veuillez entrer un email valide.' });
   }
-  if (name.length > 120 || email.length > 190 || message.length > 2000) {
+  if (
+    name.length > 120 ||
+    email.length > 190 ||
+    subjectLine.length > 180 ||
+    page.length > 200 ||
+    extra.length > 2000 ||
+    message.length > 4000
+  ) {
     return res.status(400).json({ ok: false, message: 'Un des champs est trop long.' });
+  }
+
+  const payload = {
+    type,
+    typeLabel,
+    subject: subjectLine,
+    page: page || 'Non précisée',
+    extra,
+    name,
+    email,
+    message,
+    createdAt: new Date().toISOString(),
+  };
+
+  try {
+    saveMessage(payload);
+  } catch (error) {
+    console.error('Message save failed:', error.message);
   }
 
   if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
@@ -160,7 +190,7 @@ app.post('/api/contact', async (req, res) => {
     });
   }
 
-  const template = buildContactEmail({ name, email, message });
+  const template = buildContactEmail(payload);
 
   try {
     await transporter.sendMail({
