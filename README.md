@@ -21,16 +21,23 @@ Application web cinéma/séries (HTML, CSS, JavaScript) qui consomme l’API pub
 - **Formulaire de contact** : envoi d’email via Nodemailer (POST /api/contact)
 
 ## Structure
-`	ext
+```text
 .
-├── index.html        # Page principale (front)
-├── css/styles.css    # Styles (thème sombre/clair)
-├── js/app.js         # Logique front + appels TVmaze + contact
-├── server.js         # Serveur Express + endpoint Nodemailer
+├── index.html          # Page principale (front)
+├── admin.html          # Vue admin locale des messages (protégée par token)
+├── css/
+│   └── styles.css      # Styles (thème sombre/clair)
+├── js/
+│   └── app.js          # Logique front + appels TVmaze + formulaire
+├── api/
+│   └── contact.js      # Fonction serverless Vercel (POST /api/contact)
+├── server.js           # Serveur Express local + Nodemailer
+├── vercel.json         # Configuration Vercel
+├── .vercelignore       # Fichiers exclus du déploiement Vercel
 ├── package.json
-├── .env.example      # Exemple de config email
+├── .env.example        # Exemple de configuration
 └── .gitignore
-`
+```
 
 ## Installation & lancement
 
