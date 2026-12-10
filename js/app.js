@@ -29,6 +29,7 @@
     favorites: loadLocalFavs(), // { favorite: {id: show}, watchlist: {id: show} }
     activeFavTab: 'favorite',
     modalShow: null,
+    _observed: new WeakSet(),
   };
 
   // --------------------------------------------------
@@ -80,17 +81,14 @@
     themeIconMoon: $('theme-icon-moon'),
     themeIconSun: $('theme-icon-sun'),
     randomBtn: $('random-btn'),
-    refreshStats: $('refresh-stats'),
-    statFavDb: $('stat-fav-db'),
-    statWatchDb: $('stat-watch-db'),
-    statAvgDb: $('stat-avg-db'),
-    statMsgDb: $('stat-msg-db'),
-    topFavList: $('top-fav-list'),
-    recentMsgList: $('recent-msg-list'),
-    statsNote: $('stats-note'),
     contactForm: $('contact-form'),
     contactStatus: $('contact-status'),
     contactSubmit: $('contact-submit'),
+    searchKbd: $('search-kbd'),
+    clearFilters: $('clear-filters'),
+    backToTop: $('back-to-top'),
+    navIndicator: $('nav-indicator'),
+    modalCinemaBg: $('modal-cinema-bg'),
   };
 
   // --------------------------------------------------
@@ -406,20 +404,70 @@
 
   function renderGrid(shows) {
     if (!shows || shows.length === 0) {
-      dom.grid.innerHTML = `
-        <div class="empty-state is-visible" style="grid-column:1/-1; display:flex;">
-          <div class="empty-state__icon" aria-hidden="true">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </div>
-          <h3 class="empty-state__title">Aucun résultat</h3>
-          <p class="empty-state__text">Essayez un autre titre, un autre genre ou réinitialisez les filtres.</p>
-          <button class="btn btn--outline" type="button" id="reset-filters-btn">Réinitialiser</button>
-        </div>`;
+      dom.grid.innerHTML = ''
+        + '<div class="empty-state is-visible" style="grid-column:1/-1; display:flex;">'
+        + '  <div class="empty-state__icon" aria-hidden="true">'
+        + '    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+        + '  </div>'
+        + '  <h3 class="empty-state__title">Aucun résultat</h3>'
+        + '  <p class="empty-state__text">Essayez un autre titre, un autre genre ou réinitialisez les filtres.</p>'
+        + '  <button class="btn btn--outline" type="button" id="reset-filters-btn">Réinitialiser</button>'
+        + '</div>';
       const reset = document.getElementById('reset-filters-btn');
       if (reset) reset.addEventListener('click', resetBrowse);
+      syncClearFilters();
       return;
     }
     dom.grid.innerHTML = shows.map(cardHtml).join('');
+    revealCards(dom.grid);
+    syncClearFilters();
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function revealCards(container) {
+    if (!container) return;
+    const cards = Array.from(container.querySelectorAll('.movie-card'));
+    if (!cards.length) return;
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      cards.forEach((c) => {
+        c.classList.add('is-visible');
+        c.style.transitionDelay = '';
+      });
+      return;
+    }
+    cards.forEach((card, i) => {
+      if (!card.classList.contains('card-reveal') && !card.classList.contains('is-visible')) {
+        card.classList.add('card-reveal');
+        card.style.transitionDelay = Math.min(i, 12) * 35 + 'ms';
+      }
+    });
+    if (!revealCards._io) {
+      revealCards._io = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            el.classList.add('is-visible');
+            // clear stagger delay after reveal so hover stays snappy
+            window.setTimeout(() => { el.style.transitionDelay = ''; }, 450);
+            obs.unobserve(el);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    }
+    cards.forEach((card) => {
+      if (!card.classList.contains('is-visible')) revealCards._io.observe(card);
+    });
+  }
+
+  function syncClearFilters() {
+    const btn = dom.clearFilters || document.getElementById('clear-filters');
+    if (!btn) return;
+    const hasQuery = !!(dom.searchInput && dom.searchInput.value.trim());
+    const active = hasQuery || state.searchResults !== null || state.genre !== 'all' || state.sort !== 'rating';
+    btn.classList.toggle('is-visible', active);
   }
 
   function getSourceShows() {
@@ -427,6 +475,10 @@
   }
 
   function applyFiltersAndRender() {
+    if (dom.grid && !prefersReducedMotion()) {
+      dom.grid.classList.add('is-filtering');
+      requestAnimationFrame(() => dom.grid.classList.remove('is-filtering'));
+    }
     let list = getSourceShows().slice();
 
     // genre
@@ -585,9 +637,13 @@
 
     // poster
     const posterUrl = posterOf(show);
+    const bgUrl = (show.image && (show.image.original || show.image.medium)) || posterUrl;
+    if (dom.modalCinemaBg) {
+      dom.modalCinemaBg.style.backgroundImage = bgUrl ? "url('" + String(bgUrl).replace(/'/g, "\\'") + "')" : 'none';
+    }
     if (posterUrl) {
       dom.modalPoster.src = posterUrl;
-      dom.modalPoster.alt = `Affiche de ${name}`;
+      dom.modalPoster.alt = 'Affiche de ' + name;
       dom.modalPoster.classList.remove('is-hidden');
       dom.modalPosterFallback.classList.remove('is-visible');
     } else {
@@ -636,6 +692,14 @@
     dom.modalDbNote.textContent = '';
     dom.modalDbNote.className = 'modal__db-note';
 
+    // animate content
+    const body = dom.modal.querySelector('.modal__body');
+    if (body && !prefersReducedMotion()) {
+      body.classList.remove('modal__content-reveal');
+      void body.offsetWidth;
+      body.classList.add('modal__content-reveal');
+    }
+
     // open
     dom.modal.classList.add('is-open');
     dom.modal.setAttribute('aria-hidden', 'false');
@@ -658,7 +722,7 @@
     return out;
   }
 
-  function syncModalFavButtons(show) {
+  function syncModalFavButtons(show, animate) {
     const id = show.id;
     const savedFav = isSaved(id, 'favorite');
     const savedWatch = isSaved(id, 'watchlist');
@@ -670,6 +734,14 @@
     dom.modalWatchBtn.classList.toggle('is-saved', savedWatch);
     dom.modalWatchLabel.textContent = savedWatch ? 'Retirer de la liste' : 'À voir plus tard';
     dom.modalWatchBtn.setAttribute('aria-pressed', savedWatch ? 'true' : 'false');
+
+    if (animate) {
+      [dom.modalFavBtn, dom.modalWatchBtn].forEach(btn => {
+        btn.classList.remove('just-toggled');
+        void btn.offsetWidth;
+        btn.classList.add('just-toggled');
+      });
+    }
   }
 
   function setModalNote(msg, kind) {
@@ -679,8 +751,16 @@
   // --------------------------------------------------
   // Favorites
   // --------------------------------------------------
-  function updateFavCount() {
-    dom.favCount.textContent = String(favCount());
+  function updateFavCount(bump) {
+    const n = favCount();
+    dom.favCount.textContent = String(n);
+    dom.favCount.setAttribute('aria-label', n + ' favori' + (n > 1 ? 's' : ''));
+    if (bump && dom.favCount) {
+      dom.favCount.classList.remove('bump');
+      // force reflow
+      void dom.favCount.offsetWidth;
+      dom.favCount.classList.add('bump');
+    }
   }
 
   function toggleFavorite(show, status) {
@@ -691,10 +771,10 @@
     if (currentlySaved) {
       delete bucket[id];
       persistLocalFavs();
-      updateFavCount();
-      syncFavUiForShow(id);
+      updateFavCount(true);
+      syncFavUiForShow(id, true);
       renderFavorites();
-      showToast(status === 'watchlist' ? 'Retiré de la liste "À voir".' : 'Retiré des favoris.', 'success');
+      showToast(status === 'watchlist' ? 'Retiré de la liste "À voir".' : 'Retiré des favoris.', 'info');
       setModalNote('Favori mis à jour.', 'ok');
       return;
     }
@@ -702,25 +782,30 @@
     const payload = showToPayload(show, status);
     bucket[id] = payload;
     persistLocalFavs();
-    updateFavCount();
-    syncFavUiForShow(id);
+    updateFavCount(true);
+    syncFavUiForShow(id, true);
     renderFavorites();
-    showToast(status === 'watchlist' ? 'Ajouté à "À voir plus tard".' : 'Ajouté aux favoris.', 'success');
+    showToast(status === 'watchlist' ? 'Ajouté à "À voir plus tard".' : 'Ajouté aux favoris', 'success');
     setModalNote('Sauvegardé dans votre navigateur.', 'ok');
   }
 
-  function syncFavUiForShow(showId) {
+  function syncFavUiForShow(showId, animate) {
     // card buttons
-    dom.grid.querySelectorAll(`[data-fav-id="${CSS.escape(String(showId))}"]`).forEach(btn => {
+    dom.grid.querySelectorAll('[data-fav-id="' + CSS.escape(String(showId)) + '"]').forEach(btn => {
       const saved = isSaved(showId, 'favorite');
       btn.classList.toggle('is-saved', saved);
       btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
       btn.setAttribute('aria-label', saved ? 'Retirer des favoris' : 'Ajouter aux favoris');
       btn.title = saved ? 'Retirer des favoris' : 'Ajouter aux favoris';
+      if (animate) {
+        btn.classList.remove('just-toggled');
+        void btn.offsetWidth;
+        btn.classList.add('just-toggled');
+      }
     });
     // modal
     if (state.modalShow && state.modalShow.id === showId) {
-      syncModalFavButtons(state.modalShow);
+      syncModalFavButtons(state.modalShow, animate);
     }
   }
 
@@ -751,6 +836,7 @@
     dom.favEmpty.classList.remove('is-visible');
     // render with remove button overlay instead of fav heart
     dom.favGrid.innerHTML = shows.map(show => favCardHtml(show, status)).join('');
+    revealCards(dom.favGrid);
   }
 
   function favCardHtml(show, status) {
@@ -835,18 +921,100 @@
   }
 
   // --------------------------------------------------
-  // Contact form (Nodemailer via Node/Express)
+  // Contact / Feedback form (Nodemailer via Node/Express)
   // --------------------------------------------------
+  const FEEDBACK_CONFIG = {
+    bug: {
+      subjectPlaceholder: 'Ex. Le bouton favoris ne répond pas',
+      messagePlaceholder: 'Décris le problème, les étapes pour le reproduire et ce que tu attendais...',
+      messageHint: 'Précise ce qui se passe, où, et comment reproduire le bug.',
+      extraLabel: 'Étapes pour reproduire (optionnel)',
+      extraPlaceholder: 'Ex. 1) Ouvrir une fiche 2) Cliquer sur Favori 3) ...',
+      showExtra: true,
+    },
+    suggestion: {
+      subjectPlaceholder: 'Ex. Ajouter une recherche avancée',
+      messagePlaceholder: 'Quelle amélioration souhaites-tu voir sur CinéScope ?',
+      messageHint: 'Explique ton idée et pourquoi elle serait utile.',
+      extraLabel: 'Quelle amélioration souhaites-tu voir ? (optionnel)',
+      extraPlaceholder: 'Ex. Filtrer par année, langue, note minimale...',
+      showExtra: true,
+    },
+    content_error: {
+      subjectPlaceholder: 'Ex. Affiche manquante pour une série',
+      messagePlaceholder: 'Indique le titre concerné et l’erreur constatée...',
+      messageHint: 'Précise le nom du film/série et ce qui est incorrect.',
+      extraLabel: 'Titre du film / série concerné',
+      extraPlaceholder: 'Ex. Breaking Bad',
+      showExtra: true,
+    },
+    question: {
+      subjectPlaceholder: 'Ex. Comment fonctionne la liste À voir ?',
+      messagePlaceholder: 'Pose ta question ici...',
+      messageHint: 'Donne un maximum de contexte pour qu’on puisse t’aider.',
+      extraLabel: null,
+      extraPlaceholder: '',
+      showExtra: false,
+    },
+    review: {
+      subjectPlaceholder: 'Ex. Super expérience sur mobile',
+      messagePlaceholder: 'Partage ton avis sur CinéScope...',
+      messageHint: 'Qu’est-ce que tu as aimé ? Qu’est-ce qu’on peut améliorer ?',
+      extraLabel: 'Note / ressenti global (optionnel)',
+      extraPlaceholder: 'Ex. Très fluide, design agréable...',
+      showExtra: true,
+    },
+    other: {
+      subjectPlaceholder: 'Ex. Prise de contact',
+      messagePlaceholder: 'Écris ton message ici...',
+      messageHint: 'Décris ta demande avec le plus de détails possible.',
+      extraLabel: 'Détail complémentaire (optionnel)',
+      extraPlaceholder: 'Toute info utile...',
+      showExtra: true,
+    },
+  };
+
+  function getSelectedFeedbackType() {
+    const checked = dom.contactForm ? dom.contactForm.querySelector('input[name="type"]:checked') : null;
+    return checked ? checked.value : 'bug';
+  }
+
+  function updateFeedbackFormUI() {
+    if (!dom.contactForm) return;
+    const type = getSelectedFeedbackType();
+    const cfg = FEEDBACK_CONFIG[type] || FEEDBACK_CONFIG.other;
+    const subject = document.getElementById('contact-subject');
+    const message = document.getElementById('contact-message');
+    const hint = document.getElementById('message-hint');
+    const extraWrap = document.getElementById('field-extra');
+    const extraLabel = document.getElementById('contact-extra-label');
+    const extraInput = document.getElementById('contact-extra');
+
+    if (subject) subject.placeholder = cfg.subjectPlaceholder;
+    if (message) message.placeholder = cfg.messagePlaceholder;
+    if (hint) hint.textContent = cfg.messageHint;
+    if (extraWrap && extraLabel && extraInput) {
+      extraWrap.style.display = cfg.showExtra ? '' : 'none';
+      extraLabel.textContent = cfg.extraLabel || 'Détail complémentaire';
+      extraInput.placeholder = cfg.extraPlaceholder || '';
+      if (!cfg.showExtra) extraInput.value = '';
+    }
+  }
+
   async function submitContact(e) {
     e.preventDefault();
     if (!dom.contactForm) return;
+    const type = getSelectedFeedbackType();
+    const subject = (document.getElementById('contact-subject')?.value || '').trim();
+    const page = (document.getElementById('contact-page')?.value || '').trim();
+    const extra = (document.getElementById('contact-extra')?.value || '').trim();
     const name = (document.getElementById('contact-name')?.value || '').trim();
     const email = (document.getElementById('contact-email')?.value || '').trim();
     const message = (document.getElementById('contact-message')?.value || '').trim();
     const status = dom.contactStatus;
 
-    if (!name || !message) {
-      status.textContent = 'Le nom et le message sont requis.';
+    if (!name || !subject || !message) {
+      status.textContent = 'Le nom, l’objet et la description sont requis.';
       status.className = 'form-status is-error';
       return;
     }
@@ -863,16 +1031,26 @@
       const res = await fetch(CONTACT_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ type, subject, page, extra, name, email, message }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.message || 'Erreur serveur');
-      status.textContent = data.message || 'Message envoyé avec succès. Merci !';
-      status.className = 'form-status is-ok';
-      dom.contactForm.reset();
-      showToast('Message envoyé par email.', 'success');
+      if (data && data.ok) {
+        status.textContent = data.message || 'Message envoyé avec succès. Merci !';
+        status.className = 'form-status is-ok';
+        dom.contactForm.reset();
+        updateFeedbackFormUI();
+        showToast('Merci, ton message a bien été envoyé.', 'success');
+      } else if (data && data.saved) {
+        status.textContent = data.message || 'Message enregistré.';
+        status.className = 'form-status is-ok';
+        dom.contactForm.reset();
+        updateFeedbackFormUI();
+        showToast('Message enregistré.', 'success');
+      } else {
+        throw new Error((data && data.message) || 'Erreur serveur');
+      }
     } catch (err) {
-      status.textContent = 'Erreur : ' + (err.message || 'envoi impossible') + '. Vérifiez la config Nodemailer (.env) et le serveur Node.';
+      status.textContent = (err && err.message) ? err.message : "Erreur : envoi impossible. Vérifiez la config (.env) et le serveur.";
       status.className = 'form-status is-error';
       showToast('Envoi impossible.', 'error');
     } finally {
@@ -884,18 +1062,26 @@
   // Events
   // --------------------------------------------------
   function bindEvents() {
-    // Header scroll
+    // Header scroll + back-to-top
     const onScroll = () => {
       dom.header.classList.toggle('is-scrolled', window.scrollY > 10);
+      if (dom.backToTop) dom.backToTop.classList.toggle('is-visible', window.scrollY > 700);
+      syncNavIndicator();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    if (dom.backToTop) {
+      dom.backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      });
+    }
 
     // Search
     dom.searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       runSearch(dom.searchInput.value);
-      document.getElementById('tendances').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('tendances').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     });
 
     // Live search (debounced) when user types >= 2 chars, reset when cleared
@@ -905,7 +1091,11 @@
       if (q.length < 2) return;
       runSearch(q);
     }, 450);
-    dom.searchInput.addEventListener('input', (e) => debounced(e.target.value));
+    dom.searchInput.addEventListener('input', (e) => {
+      if (dom.searchForm) dom.searchForm.classList.toggle('has-value', e.target.value.trim().length > 0);
+      syncClearFilters();
+      debounced(e.target.value);
+    });
 
     // Filters
     dom.filters.addEventListener('click', (e) => {
@@ -921,6 +1111,10 @@
       state.sort = dom.sortSelect.value;
       applyFiltersAndRender();
     });
+
+    // Clear filters
+    const clearBtn = dom.clearFilters || document.getElementById('clear-filters');
+    if (clearBtn) clearBtn.addEventListener('click', resetBrowse);
 
     // Load more
     dom.loadMore.addEventListener('click', loadMoreShows);
@@ -965,6 +1159,18 @@
       });
     });
 
+    // Keyboard shortcut: / focuses search (ignore when typing)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) return;
+      e.preventDefault();
+      if (dom.searchInput) {
+        dom.searchInput.focus({ preventScroll: false });
+        dom.searchInput.select();
+      }
+    });
+
     // Modal
     dom.modalClose.addEventListener('click', closeModal);
     dom.modalBackdrop.addEventListener('click', closeModal);
@@ -986,7 +1192,13 @@
     if (dom.randomBtn) dom.randomBtn.addEventListener('click', pickRandom);
 
     // Contact
-    if (dom.contactForm) dom.contactForm.addEventListener('submit', submitContact);
+    if (dom.contactForm) {
+      dom.contactForm.addEventListener('submit', submitContact);
+      dom.contactForm.addEventListener('change', (e) => {
+        if (e.target && e.target.name === 'type') updateFeedbackFormUI();
+      });
+      updateFeedbackFormUI();
+    }
 
     // Nav active on scroll (simple)
     const navLinks = document.querySelectorAll('.nav__link[data-nav]');
@@ -1003,6 +1215,24 @@
       navLinks.forEach(a => a.classList.toggle('is-active', a.dataset.nav === current));
     };
     window.addEventListener('scroll', setActiveNav, { passive: true });
+    window.addEventListener('resize', () => syncNavIndicator());
+    requestAnimationFrame(syncNavIndicator);
+    syncClearFilters();
+  }
+
+  function syncNavIndicator() {
+    const nav = document.getElementById('main-nav');
+    const indicator = dom.navIndicator || document.getElementById('nav-indicator');
+    if (!nav || !indicator) return;
+    const active = nav.querySelector('.nav__link.is-active');
+    if (!active) { indicator.style.opacity = '0'; return; }
+    const navRect = nav.getBoundingClientRect();
+    const rect = active.getBoundingClientRect();
+    const left = rect.left - navRect.left + 10;
+    const width = Math.max(0, rect.width - 20);
+    indicator.style.transform = `translateX(${left}px)`;
+    indicator.style.width = width + 'px';
+    indicator.style.opacity = '1';
   }
 
   function onGridClick(e) {
@@ -1030,7 +1260,11 @@
       const id = Number(removeBtn.dataset.removeFavId);
       const status = removeBtn.dataset.removeStatus || 'favorite';
       const item = state.favorites[status] && state.favorites[status][id];
-      if (item) toggleFavorite(storedToShow(item), status);
+      if (item) {
+        const ok = window.confirm(status === 'watchlist' ? 'Retirer ce titre de votre liste "À voir" ?' : 'Retirer ce titre de vos favoris ?');
+        if (!ok) return;
+        toggleFavorite(storedToShow(item), status);
+      }
       return;
     }
     const card = e.target.closest('.movie-card[data-fav-card-id]');

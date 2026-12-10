@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <!-- Ambient background glow -->
@@ -34,7 +34,7 @@
         <span class="brand__name">Ciné<span class="brand__accent">Scope</span></span>
       </a>
 
-      <nav class="nav__links" aria-label="Navigation principale">
+            <nav class="nav__links" aria-label="Navigation principale" id="main-nav">
         <a class="nav__link is-active" href="#decouvrir" data-nav="discover">Découvrir</a>
         <a class="nav__link" href="#tendances" data-nav="trending">Tendances</a>
         <a class="nav__link" href="#favoris" data-nav="favorites">
@@ -42,10 +42,11 @@
           <span class="nav__badge" id="fav-count" aria-label="nombre de favoris">0</span>
         </a>
         <a class="nav__link" href="#contact" data-nav="contact">Contact</a>
+        <span class="nav__indicator" id="nav-indicator" aria-hidden="true"></span>
       </nav>
 
       <div class="nav__actions">
-        <button class="icon-btn" id="theme-toggle" aria-label="Passer en mode clair" aria-pressed="true" title="Changer de thème">
+        <button class="icon-btn" id="theme-toggle" aria-label="Passer en mode clair" aria-pressed="true" title="Changer de thème (clair/sombre)">
           <svg id="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
@@ -184,6 +185,10 @@
             <button class="filter-chip" data-genre="Anime" type="button">Anime</button>
           </div>
           <div class="toolbar__right">
+            <button class="btn-clear-filters" id="clear-filters" type="button" aria-label="Réinitialiser les filtres">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <span>Effacer</span>
+            </button>
             <label class="sort-label" for="sort-select">Trier par</label>
             <div class="select-wrap">
               <select class="sort-select" id="sort-select">
@@ -459,6 +464,7 @@
   <div class="modal" id="detail-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title">
     <div class="modal__backdrop" id="modal-backdrop"></div>
     <div class="modal__panel" role="document">
+      <div class="modal__cinema-bg" id="modal-cinema-bg" aria-hidden="true"></div>
       <button class="icon-btn modal__close" id="modal-close" aria-label="Fermer la fiche">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
@@ -496,15 +502,28 @@
   </div>
 
   <!-- Toast -->
+    <!-- Back to top -->
+  <button class="back-to-top" id="back-to-top" aria-label="Retour en haut" title="Retour en haut">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <!-- Toast notifications -->
   <div class="toast-wrap" id="toast-wrap" aria-live="polite" aria-atomic="true"></div>
 
   <noscript>
     <div class="noscript-banner">Cette application nécessite JavaScript pour fonctionner.</div>
   </noscript>
 
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>
+
+
+
+
+
 
 
 
