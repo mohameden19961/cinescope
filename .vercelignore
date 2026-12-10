@@ -1,0 +1,7 @@
+admin.html
+data/
+server.js
+.env
+.env.*
+_fix*.py
+_mk*.py

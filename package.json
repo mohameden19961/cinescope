@@ -1,8 +1,7 @@
-﻿{
+{
   "name": "cinescope",
   "version": "1.0.0",
-  "description": "CineScope - cinema/series discovery app (frontend + Nodemailer contact backend)",
-  "main": "server.js",
+  "description": "CineScope - cinema/series discovery app",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"
